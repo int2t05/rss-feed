@@ -5,7 +5,7 @@ English | [简体中文](README.zh-CN.md)
 [![Live Site](https://img.shields.io/badge/Live-GitHub%20Pages-b43e0b?style=flat-square)](https://int2t05.github.io/rss-feed/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-Universal RSS subscription dashboard: aggregates Bilibili uploaders, YouTube channels, arXiv papers, engineering blogs, GitHub Releases, and news sites into a single static web app. Fetched every 30 minutes via GitHub Actions and hosted on GitHub Pages — zero servers required.
+Universal RSS subscription dashboard: aggregates Bilibili uploaders, YouTube channels, arXiv papers, engineering blogs, GitHub Releases, and news sites into a single static web app. Fetched at :17 and :47 every hour via GitHub Actions and hosted on GitHub Pages — zero servers required.
 
 ## Architecture
 
@@ -23,7 +23,7 @@ See [docs/tech.md](docs/tech.md). Pull-only, zero-server architecture:
 | Video | 34 | Bilibili academic/official creators + YouTube tech channels + FluxSift |
 | AI News | 20 | AI lab blogs and researcher blogs |
 | arXiv | 30 | CS categories + statistics, physics, math, and biology |
-| Conferences / Journals | 5 | ACL / JMLR / Nature / Science / MIT / Stanford |
+| Conferences / Journals | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | Engineering Blogs | 22 | Engineering blogs and official language blogs |
 | Tech Media | 11 | English and Chinese tech media |
 | Developer Community | 16 | HN / V2EX / Reddit + `auto-trend` daily feed |

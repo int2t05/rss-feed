@@ -5,7 +5,7 @@
 [![Live Site](https://img.shields.io/badge/Live-GitHub%20Pages-b43e0b?style=flat-square)](https://int2t05.github.io/rss-feed/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-通用 RSS 源订阅：B站 UP 主、YouTube、arXiv 论文、技术博客、GitHub Releases、新闻站等任意 RSS feed，统一聚合到一个静态网页。GitHub Actions 每 30 分钟拉取，GitHub Pages 托管。零服务器。
+通用 RSS 源订阅：B站 UP 主、YouTube、arXiv 论文、技术博客、GitHub Releases、新闻站等任意 RSS feed，统一聚合到一个静态网页。GitHub Actions 每小时 17/47 分拉取，GitHub Pages 托管。零服务器。
 
 ## 架构
 
@@ -18,7 +18,7 @@
 | 视频 | 34 | B站学术/官方 UP + YouTube 科技频道 + FluxSift |
 | AI 动态 | 20 | AI 实验室博客 + 研究者博客 |
 | arXiv 论文 | 30 | 全 CS 分类 + 统计/物理/数学/生物 |
-| 会议/期刊 | 5 | ACL/JMLR/Nature/Science/MIT/Stanford |
+| 会议/期刊 | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | 技术博客 | 22 | 顶级工程博客 + 官方语言博客 |
 | 资讯媒体 | 11 | 中英文科技媒体 |
 | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 |
@@ -55,7 +55,7 @@
 | `scripts/bilibili.mjs` | B站 API 直连（WBI 签名 + cookie） |
 | `scripts/render.mjs` | 单文件 SPA 渲染（侧边栏 + 列表/日历 + 卡片 + 无限滚动 + 搜索） |
 | `dist/` | 生成产物：`index.html`（单文件 SPA，内嵌 JSON）+ `state.json` |
-| `.github/workflows/sync.yml` | Actions 定时任务（注入 BILIBILI_COOKIE / FLUXSIFT_FEED_URL） |
+| `.github/workflows/sync.yml` | Actions 定时任务（拉取/提交/上传与部署拆成 `sync` + `deploy` 两个 job；注入 BILIBILI_COOKIE / FLUXSIFT_FEED_URL） |
 | `docs/prd.md` `docs/tech.md` | 需求规格与技术架构 |
 
 ## 本地运行

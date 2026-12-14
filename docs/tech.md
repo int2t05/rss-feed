@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-    A["config.txt 名称|URL"] --> B[GitHub Actions 每30min]
+    A["config.txt 名称|URL"] --> B[GitHub Actions 每小时 :17/:47]
     B --> C{URL 类型}
     C -->|直链 http| D[fetch + rss-parser]
     C -->|RSSHub /路由| E[实例池轮换 fetch + rss-parser]
@@ -37,7 +37,7 @@ flowchart LR
 | `video` | 视频 | 34 | B站学术/官方 UP + YouTube 科技频道 + FluxSift（cpolar 隧道） |
 | `ai` | AI 动态 | 20 | AI 实验室博客 + 研究者博客 |
 | `arxiv` | arXiv 论文 | 30 | 全 CS 分类 + 统计/物理/数学/生物 |
-| `papers` | 会议/期刊 | 5 | ACL/JMLR/Nature/Science/MIT/Stanford |
+| `papers` | 会议/期刊 | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | `tech` | 技术博客 | 22 | 顶级工程博客 + 官方语言博客 |
 | `news` | 资讯媒体 | 11 | 中英文科技媒体 |
 | `community` | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 |
@@ -52,7 +52,7 @@ flowchart LR
 - 三路分发：
   - `/bilibili/user/video/:uid` → B站 API 直连（`bilibili.mjs`）
   - `/` 开头（其他 RSSHub 路由）→ 实例池轮换 fetch + rss-parser
-   - `http` 开头 → 直接 fetch + rss-parser（5 并发，2 次重试；YouTube 限流严格，3 次重试 + 2s 间隔）
+  - `http` 开头 → 直接 fetch + rss-parser（5 并发，2 次重试；YouTube 限流严格，3 次重试 + 2s 间隔）
 - 去重 key = URL，新 ID 置前合并保留 100 条
 - 失败源保留旧 state，记录错误
 - 调 `render.mjs` 生成 HTML + 写 state.json
@@ -115,11 +115,10 @@ flowchart LR
 auto-trend 项目（`https://github.com/int2t05/auto-trend`）每日通过 GitHub Actions 生成 GitHub Trending + RSS 热点的 LLM 分析日报。
 
 **RSS 输出流程**：
-1. `scripts/rss.py` 的 `render_rss_feed(repos, analyses, report_date)` 将结构化数据渲染为 RSS 2.0 XML
-2. 每个 trending repo / RSS 热点作为一条 item：`title` = repo 全名，`description` = LLM summary，`content:encoded` = 完整分析 HTML
-3. `scripts/main.py` 在生成 Markdown 日报后追加调用，写入 `docs/feed.xml`
-4. `git_commit_and_push` 同时提交日报和 feed.xml
-5. GitHub Pages 公网可达：`https://int2t05.github.io/auto-trend/feed.xml`
+1. `scripts/rss.py` 的 `render_rss_feed(daily_dir)` 扫描 `docs/daily/*.md` 生成 RSS 2.0 XML（每份日报一条 item）
+2. 标题为「GitHub Trending 日报 · YYYY-MM-DD」，description 取自日报的趋势观察
+3. `scripts/main.py` 在生成 Markdown 日报后重建 `docs/feed.xml` 并与日报一并提交
+4. GitHub Pages 公网可达：`https://int2t05.github.io/auto-trend/feed.xml`
 
 **rss-feed 侧**：config.txt 中 community 分类下配置为普通直链源，fetch.mjs 当作普通 RSS 2.0 处理，无需特殊代码。
 
@@ -171,4 +170,4 @@ rss-feed/
 | Actions cron 延迟 | 架构硬约束，向用户明示近实时 |
 | B站 API 风控 | 配 BILIBILI_COOKIE + 3 次重试 |
 | auto-trend feed 不可达 | 源失败保留旧 state，不影响其他源 |
-| FluxSift 内网不可达 | 注释形式存在，仅本地可用 |
+| FluxSift 内网不可达 | 经 cpolar 隧道拉取；失败时保留旧 state，不影响其他源 |

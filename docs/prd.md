@@ -15,7 +15,7 @@
 ## 2. 用户场景
 
 1. 在 `config.txt` 添加一行 `名称 | URL`（直链或 RSSHub 路由）
-2. GitHub Actions 每 30 分钟自动拉取、去重、更新网页
+2. GitHub Actions 每小时 17/47 分自动拉取、去重、更新网页
 3. 浏览器打开 Pages URL，侧边栏切分类、时间筛选，卡片列表浏览条目，点击直达原文
 
 ## 3. 功能需求
@@ -35,7 +35,7 @@
 | `video` | 视频 | 34 | B站学术/官方 UP + YouTube 科技频道 + FluxSift（cpolar 隧道） |
 | `ai` | AI 动态 | 20 | Anthropic/OpenAI/DeepMind 等 AI 实验室 + 研究者博客 |
 | `arxiv` | arXiv 论文 | 30 | 全 CS 分类 + 统计/物理/数学/生物交叉 |
-| `papers` | 会议/期刊 | 5 | ACL Anthology/JMLR/Nature/Science/MIT/Stanford 等 |
+| `papers` | 会议/期刊 | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | `tech` | 技术博客 | 22 | Netflix/Spotify/Meta + Uber/Stripe/Discord/Go/Python 官方 |
 | `news` | 资讯媒体 | 11 | Solidot/机器之心/量子位/Ars Technica/MIT Tech Review 等 |
 | `community` | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 RSS |
@@ -81,7 +81,7 @@
 
 - 公开仓库（Actions 免费不占额度）
 - GitHub Pages 静态托管（main / root）
-- Actions 每 30 分钟 cron + 手动触发
+- Actions 每小时 17/47 分 cron + 手动触发
 - 零外部服务
 
 ## 5. 约束
@@ -94,7 +94,7 @@
 
 1. `config.txt` 任添一行 `名称 | URL`，push 后下次 sync 自动出现
 2. 直链源（如 Cloudflare Blog）拉取成功并展示
-3. RSSHub 路由源（如 B站 UP 主）拉取成功并展示
+3. B站路由（`/bilibili/user/video/:uid`，由 B站 API 直连）拉取成功并展示
 4. 同一条目不重复出现（去重生效）
 5. 源失败时侧边栏分类项显示⚠徽章 + 失败源折叠区，不影响其他源
 6. 侧边栏展示 7 类 + 源色点 + 条目数徽章
@@ -106,4 +106,4 @@
 12. 移动端侧边栏抽屉式切换正常，左滑关闭
 13. auto-trend feed 拉取成功，条目出现在 community 分类
 14. FluxSift feed 经 cpolar 隧道拉取成功，条目出现在 video 分类
-15. Pages 访问正常，每 30 分钟自动更新
+15. Pages 访问正常，按 17/47 分定时更新
