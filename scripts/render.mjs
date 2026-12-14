@@ -103,7 +103,11 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text2);line-h
 .app{display:flex;height:calc(100vh - 3px)}
 
 /* 侧边栏 */
-.sidebar{width:var(--sidebar-w);flex-shrink:0;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s ease}
+.sidebar{position:relative;width:var(--sidebar-w);flex-shrink:0;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s ease}
+.rail-resizer{position:absolute;top:0;right:0;bottom:0;width:8px;cursor:col-resize;z-index:10;touch-action:none}
+.rail-resizer::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:3px;height:36px;border-radius:99px;background:var(--border2);opacity:0;transition:opacity .15s,background .15s}
+.rail-resizer:hover::after,.rail-resizer.is-dragging::after{opacity:1;background:var(--accent)}
+body.is-resizing-rail{cursor:col-resize;user-select:none}
 .sidebar-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
 .sidebar-header .logo{width:18px;height:18px;color:var(--accent);flex-shrink:0}
 .sidebar-header h1{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.01em}
@@ -145,7 +149,7 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text2);line-h
 .theme-toggle:hover{border-color:var(--border2);color:var(--text)}
 .theme-toggle svg{width:15px;height:15px;display:block}
 .card-list{flex:1;overflow-y:auto;padding:12px 24px 32px}
-.card{display:block;max-width:860px;padding:12px 16px;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:inherit;transition:border-color .12s,background .12s}
+.card{display:block;max-width:none;padding:12px 16px;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:inherit;transition:border-color .12s,background .12s}
 .card:hover{border-color:var(--border2);background:var(--surface)}
 .card.fresh{border-left:3px solid var(--accent);padding-left:14px}
 .card.unread{background:var(--surface)}
@@ -153,11 +157,11 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text2);line-h
 .card-row1 .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;align-self:center}
 .card-row1 .src{font-size:12px;color:var(--muted);flex-shrink:0;font-weight:500;display:flex;align-items:center;gap:5px}
 .card-row1 .self-badge{font-size:11px;color:var(--accent-soft-text);background:var(--accent-soft);padding:1px 6px;border-radius:9999px;font-weight:600;line-height:1.4}
-.card-row1 .title{color:var(--text);font-size:15px;font-weight:500;line-height:1.45;flex:1;min-width:0;max-width:72ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-row1 .title{color:var(--text);font-size:15px;font-weight:500;line-height:1.45;flex:1;min-width:0;max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card:hover .title{color:var(--accent)}
 .card.fresh .title{color:var(--text);font-weight:600}
 .card:hover.fresh .title{color:var(--accent)}
-.card-desc{font-size:13px;color:var(--text2);padding-left:15px;margin-top:2px;max-width:72ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-desc{font-size:13px;color:var(--text2);padding-left:15px;margin-top:2px;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-row2{font-family:var(--font-mono);font-size:12px;color:var(--muted);padding-left:15px;display:flex;gap:8px;align-items:center;margin-top:4px;font-variant-numeric:tabular-nums}
 .card-row2 .cat-tag{font-family:var(--font-sans);padding:1px 8px;background:var(--surface2);color:var(--text2);border-radius:9999px;font-size:11px;font-weight:500}
 .card-row2 .unread-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
@@ -185,7 +189,7 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text2);line-h
 .cal-search-hint{font-size:12px;color:var(--muted);margin-left:8px}
 .cal-search-hint button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0;font-family:inherit}
 .cal-grid-wrap{padding:16px 24px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:660px;margin:0 auto}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:960px;margin:0 auto}
 .cal-dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0;font-weight:500}
 .cal-day{aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .12s,border-color .12s;overflow:hidden;font-family:inherit;text-align:left}
 .cal-day:hover{border-color:var(--border2);background:var(--surface2)}
@@ -217,6 +221,7 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text2);line-h
 .menu-overlay{display:none;position:fixed;inset:0;background:rgba(18,19,30,.45);z-index:40}
 @media(max-width:860px){
   .sidebar{position:fixed;left:0;top:3px;bottom:0;z-index:50;transform:translateX(-100%)}
+  .rail-resizer{display:none}
   .sidebar.open{transform:translateX(0)}
   .menu-toggle{display:block}
   .menu-overlay.show{display:block}
@@ -589,6 +594,50 @@ const hashCat=location.hash.slice(1);
 if(hashCat&&DATA.categories.some(c=>c.id===hashCat))state.cat=hashCat;
 renderSidebar();
 render();
+
+// 侧边栏拖拽调宽：双击恢复默认，宽度写入 localStorage
+(function setupSidebarResize(){
+  const sidebar=$('sidebar');
+  if(!sidebar)return;
+  const root=document.documentElement;
+  const MIN=180,MAX=380,DEF=248,KEY='rf-sidebar-w';
+  const clamp=v=>Math.max(MIN,Math.min(MAX,Math.round(v)));
+  const apply=v=>root.style.setProperty('--sidebar-w',clamp(v)+'px');
+  try{
+    const saved=Number(localStorage.getItem(KEY));
+    if(saved>=MIN&&saved<=MAX)apply(saved);
+  }catch{}
+  const handle=document.createElement('div');
+  handle.className='rail-resizer';
+  handle.setAttribute('role','separator');
+  handle.setAttribute('aria-orientation','vertical');
+  handle.title='拖动调整宽度，双击恢复默认';
+  sidebar.appendChild(handle);
+  handle.addEventListener('dblclick',()=>{
+    apply(DEF);
+    try{localStorage.removeItem(KEY)}catch{}
+  });
+  handle.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    e.preventDefault();
+    const startX=e.clientX,startW=sidebar.getBoundingClientRect().width;
+    handle.classList.add('is-dragging');
+    document.body.classList.add('is-resizing-rail');
+    handle.setPointerCapture(e.pointerId);
+    const onMove=ev=>apply(startW+(ev.clientX-startX));
+    const onUp=()=>{
+      handle.classList.remove('is-dragging');
+      document.body.classList.remove('is-resizing-rail');
+      handle.removeEventListener('pointermove',onMove);
+      handle.removeEventListener('pointerup',onUp);
+      handle.removeEventListener('pointercancel',onUp);
+      try{localStorage.setItem(KEY,String(Math.round(sidebar.getBoundingClientRect().width)))}catch{}
+    };
+    handle.addEventListener('pointermove',onMove);
+    handle.addEventListener('pointerup',onUp);
+    handle.addEventListener('pointercancel',onUp);
+  });
+})();
 </script>
 </body>
 </html>`;
