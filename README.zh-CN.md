@@ -11,7 +11,7 @@
 
 详见 [docs/tech.md](docs/tech.md)。纯拉取架构，零服务：直链源直接 fetch（5 并发），B站路由走 B站 API 直连（WBI 签名 + cookie），其他 RSSHub 路由走实例池轮换。类别与源完全由 `config.txt` 驱动。前端为单文件 SPA（内嵌 JSON，侧边栏分类 + 列表/日历双视图 + 卡片式无限滚动 + 时间筛选 + 搜索 + 明暗主题切换 + 未读标记）。
 
-## 分类（8 类 175 源）
+## 分类（8 类 199 源）
 
 | 分类 | 源数 | 说明 |
 |---|---|---|
@@ -22,7 +22,7 @@
 | 技术博客 | 22 | 顶级工程博客 + 官方语言博客 |
 | 资讯媒体 | 11 | 中英文科技媒体 |
 | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 |
-| X 动态 | 38 | AI 实验室与开发者 X 账号（经 FxEmbed 镜像低并发拉取，仅本人帖子） |
+| X 动态 | 62 | AI 实验室、核心负责人与国内外资深开发者 X 账号（低并发镜像拉取，仅本人帖子） |
 
 **auto-trend 接入**：auto-trend 项目每日生成 GitHub Trending + RSS 热点的 LLM 分析日报，通过 `docs/feed.xml` 输出 RSS 2.0，本仪表盘作为普通直链源拉取。
 
@@ -47,7 +47,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `config.txt` | 订阅列表（8 分类 175 源，唯一配置源） |
+| `config.txt` | 订阅列表（8 分类 199 源，唯一配置源） |
 | `instances.txt` | RSSHub 公共实例池 |
 | `scripts/fetch.mjs` | 同步核心：解析 config → 四路分发（B站 / X 镜像 / RSSHub / 直链）→ 去重 → 生成 |
 | `scripts/bilibili.mjs` | B站 API 直连（WBI 签名 + cookie） |

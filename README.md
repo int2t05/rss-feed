@@ -16,7 +16,7 @@ See [docs/tech.md](docs/tech.md). Pull-only, zero-server architecture:
 - Categories and feeds are driven solely by `config.txt`.
 - The frontend (`scripts/render.mjs`) is a single-file SPA with embedded JSON, sidebar categories, list/calendar views, infinite scroll, time filters, search, light/dark theme toggle, and unread markers.
 
-## Categories (8 Categories, 175 Feeds)
+## Categories (8 Categories, 199 Feeds)
 
 | Category | Feeds | Description |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ See [docs/tech.md](docs/tech.md). Pull-only, zero-server architecture:
 | Engineering Blogs | 22 | Engineering blogs and official language blogs |
 | Tech Media | 11 | English and Chinese tech media |
 | Developer Community | 16 | HN / V2EX / Reddit + `auto-trend` daily feed |
-| X Updates | 38 | X timelines via low-concurrency FxEmbed RSS/Atom mirrors (own posts only) |
+| X Updates | 62 | X timelines via low-concurrency FxEmbed RSS/Atom mirrors (own posts only) |
 
 ## Deployment
 

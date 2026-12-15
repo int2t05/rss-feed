@@ -157,7 +157,7 @@ Product Hunt | https://producthunt.com/feed
 auto-trend 日报 | https://int2t05.github.io/auto-trend/feed.xml
 
 [x|X 动态|#1d9bf0]
-# X 账号时间线（38 个）：经 FxEmbed RSS/Atom 镜像低并发读取，仅保留本人帖子
+# X 账号时间线（62 个）：经 FxEmbed RSS/Atom 镜像低并发读取，仅保留本人帖子
 OpenAI | https://fixupx.com/OpenAI/feed.xml
 OpenAI Developers | https://fixupx.com/OpenAIDevs/feed.xml
 Anthropic | https://fixupx.com/AnthropicAI/feed.xml
@@ -196,3 +196,27 @@ Logan Kilpatrick | https://fixupx.com/OfficialLoganK/feed.xml
 swyx | https://fixupx.com/swyx/feed.xml
 Ethan Mollick | https://fixupx.com/emollick/feed.xml
 Matt Pocock | https://fixupx.com/mattpocockuk/feed.xml
+Dario Amodei | https://fixupx.com/DarioAmodei/feed.xml
+Mike Krieger | https://fixupx.com/mikeyk/feed.xml
+Amanda Askell | https://fixupx.com/AmandaAskell/feed.xml
+Thariq Shihipar | https://fixupx.com/trq212/feed.xml
+Josh Woodward | https://fixupx.com/joshwoodward/feed.xml
+Oriol Vinyals | https://fixupx.com/OriolVinyalsML/feed.xml
+Koray Kavukcuoglu | https://fixupx.com/koraykv/feed.xml
+Lauren Tan（poteto） | https://fixupx.com/poteto/feed.xml
+Peter Steinberger | https://fixupx.com/steipete/feed.xml
+Mitchell Hashimoto | https://fixupx.com/mitchellh/feed.xml
+Sebastian Raschka | https://fixupx.com/rasbt/feed.xml
+Chip Huyen | https://fixupx.com/chipro/feed.xml
+Nathan Lambert | https://fixupx.com/natolambert/feed.xml
+Hamel Husain | https://fixupx.com/HamelHusain/feed.xml
+Eugene Yan | https://fixupx.com/eugeneyan/feed.xml
+François Chollet | https://fixupx.com/fchollet/feed.xml
+林俊旸（Junyang Lin） | https://fixupx.com/JustinLin610/feed.xml
+歸藏 | https://fixupx.com/op7418/feed.xml
+数字生命卡兹克 | https://fixupx.com/Khazix0918/feed.xml
+Orange（橘子） | https://fixupx.com/oran_ge/feed.xml
+Anthony Fu | https://fixupx.com/antfu7/feed.xml
+尤雨溪（Evan You） | https://fixupx.com/youyuxi/feed.xml
+DIYgod | https://fixupx.com/DIYgod/feed.xml
+Randy | https://fixupx.com/randyloop/feed.xml

@@ -28,7 +28,7 @@
 - 支持空行、`#` 注释
 - 类别与源完全由 config 驱动，新增/删除类别只需改 config
 
-### 3.2 分类体系（8 类，175 源）
+### 3.2 分类体系（8 类，199 源）
 
 | 分类 ID | 标题 | 源数 | 说明 |
 |---|---|---|---|
@@ -39,7 +39,7 @@
 | `tech` | 技术博客 | 22 | Netflix/Spotify/Meta + Uber/Stripe/Discord/Go/Python 官方 |
 | `news` | 资讯媒体 | 11 | Solidot/机器之心/量子位/Ars Technica/MIT Tech Review 等 |
 | `community` | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 RSS |
-| `x` | X 动态 | 38 | AI 实验室与开发者 X 账号（经 FxEmbed 镜像低并发拉取，仅本人帖子） |
+| `x` | X 动态 | 62 | AI 实验室、核心负责人与国内外资深开发者 X 账号（低并发镜像拉取，仅本人帖子） |
 
 ### 3.3 数据拉取
 - B站路由（`/bilibili/user/video/:uid`）：直连 B站 API（WBI 签名 + 匿名 buvid + dm_img 指纹），避开公共 RSSHub 实例对 B站的风控
@@ -74,8 +74,8 @@
 - config.txt 中 community 分类下配置：`auto-trend 日报 | https://int2t05.github.io/auto-trend/feed.xml`
 
 ### 3.7 X 动态接入
-- `config.txt` 中 `x` 分类配置 38 个 AI 实验室与开发者 X 账号
-- `fetch.mjs` 采用 2 并发 + 500ms 温和间隔 + `fxtwitter.com`/`fixupx.com` RSS/Atom 镜像回退 + 主机级 429 熔断
+- `config.txt` 中 `x` 分类配置 62 个 AI 实验室、核心负责人与国内外资深开发者 X 账号
+- `fetch.mjs` 采用 2 并发 + 500ms 温和间隔 + `fxtwitter.com`/`fixupx.com` RSS/Atom 镜像回退 + 主机级 429 熔断；单轮失败时回退保留上轮成功条目，避免波动源消失
 - 严格按账号名过滤，剔除转推并将链接规范化为 `https://x.com/<handle>/status/<id>`
 
 ## 4. 部署

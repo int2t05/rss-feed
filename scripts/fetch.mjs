@@ -60,6 +60,23 @@ try {
 }
 const newState = { ...state };
 
+// 读取上一次生成页面中内嵌的 DATA.items（按 source 分组），供本轮失败源回退保留历史条目
+const prevItemsBySource = new Map();
+try {
+    const prevHtml = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    const m = prevHtml.match(/const DATA = (\{[\s\S]*?\});\r?\n\(function\(\)/);
+    if (m) {
+        const prevData = JSON.parse(m[1]);
+        for (const it of prevData.items || []) {
+            if (!it.source) continue;
+            if (!prevItemsBySource.has(it.source)) prevItemsBySource.set(it.source, []);
+            prevItemsBySource.get(it.source).push(it);
+        }
+    }
+} catch {
+    // 首次构建或解析失败时忽略
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // 限流并发执行，保持结果顺序：最多 concurrency 个 fn 同时运行
@@ -257,7 +274,13 @@ const freshIds = new Set();
 const allItems = [];
 for (const cat of categories) {
     for (const src of cat.sources) {
-        if (src.error) continue;
+        if (src.error) {
+            // 本轮抓取失败时回退保留上轮成功条目，避免 X/B站等波动源整人消失
+            for (const it of prevItemsBySource.get(src.name) || []) {
+                if (it.category === cat.id) allItems.push(it);
+            }
+            continue;
+        }
         for (const it of src.items) {
             if (src.fresh.some((f) => f.id === it.id)) freshIds.add(it.id);
             allItems.push({

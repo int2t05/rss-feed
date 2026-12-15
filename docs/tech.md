@@ -30,7 +30,7 @@ flowchart LR
 
 分类头 `[id|标题|主题色]` + 源行 `名称 | URL`。类别与源完全由此文件驱动，新增/删除类别只需改此文件。
 
-**8 分类 175 源**：
+**8 分类 199 源**：
 
 | 分类 | 标题 | 源数 | 说明 |
 |---|---|---|---|
@@ -41,7 +41,7 @@ flowchart LR
 | `tech` | 技术博客 | 22 | 顶级工程博客 + 官方语言博客 |
 | `news` | 资讯媒体 | 11 | 中英文科技媒体 |
 | `community` | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 |
-| `x` | X 动态 | 38 | AI 实验室与开发者 X 账号（FxEmbed RSS/Atom 镜像低并发拉取） |
+| `x` | X 动态 | 62 | AI 实验室、核心负责人与国内外资深开发者 X 账号（FxEmbed RSS/Atom 镜像低并发拉取） |
 
 ### 2.2 instances.txt — RSSHub 实例池
 
@@ -56,7 +56,7 @@ flowchart LR
   - `/` 开头（其他 RSSHub 路由）→ 实例池轮换 fetch + rss-parser
   - `http` 开头 → 直接 fetch + rss-parser（5 并发，2 次重试；YouTube 限流严格，3 次重试 + 2s 间隔）
 - 去重 key = URL，新 ID 置前合并保留 100 条
-- 失败源保留旧 state，记录错误
+- 失败源保留旧 state，并从上轮 `dist/index.html` 回退保留该源已抓条目，避免页面闪烁清零
 - 调 `render.mjs` 生成 HTML + 写 state.json
 
 ### 2.4 scripts/render.mjs — 前端渲染
@@ -126,7 +126,7 @@ auto-trend 项目（`https://github.com/int2t05/auto-trend`）每日通过 GitHu
 
 ## 6. X 动态接入
 
-`config.txt` 中 `x` 分类维护 38 个 AI 实验室与开发者 X 账号。`fetch.mjs` 通过 `fxtwitter.com` / `fixupx.com` 的 RSS 与 Atom 镜像低并发（2 并发 + 500ms 间隔）抓取，主机连续 3 次 429 自动本轮熔断跳过；拉取后按账号名剔除转推，并将链接与去重 ID 统一规范为 `https://x.com/<handle>/status/<id>`。
+`config.txt` 中 `x` 分类维护 62 个 AI 实验室、核心负责人与国内外资深开发者 X 账号。`fetch.mjs` 通过 `fxtwitter.com` / `fixupx.com` 的 RSS 与 Atom 镜像低并发（2 并发 + 500ms 间隔）抓取，主机连续 3 次 429 自动本轮熔断跳过；拉取后按账号名剔除转推，并将链接与去重 ID 统一规范为 `https://x.com/<handle>/status/<id>`；单轮失败时自动回退保留上轮成功条目。
 
 ## 7. 部署
 
