@@ -30,17 +30,18 @@ flowchart LR
 
 分类头 `[id|标题|主题色]` + 源行 `名称 | URL`。类别与源完全由此文件驱动，新增/删除类别只需改此文件。
 
-**7 分类 138 源**：
+**8 分类 175 源**：
 
 | 分类 | 标题 | 源数 | 说明 |
 |---|---|---|---|
-| `video` | 视频 | 34 | B站学术/官方 UP + YouTube 科技频道 + FluxSift（cpolar 隧道） |
+| `video` | 视频 | 33 | B站学术/官方 UP + YouTube 科技频道 |
 | `ai` | AI 动态 | 20 | AI 实验室博客 + 研究者博客 |
 | `arxiv` | arXiv 论文 | 30 | 全 CS 分类 + 统计/物理/数学/生物 |
 | `papers` | 会议/期刊 | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | `tech` | 技术博客 | 22 | 顶级工程博客 + 官方语言博客 |
 | `news` | 资讯媒体 | 11 | 中英文科技媒体 |
 | `community` | 开发者社区 | 16 | HN/V2EX/Reddit + auto-trend 日报 |
+| `x` | X 动态 | 38 | AI 实验室与开发者 X 账号（FxEmbed RSS/Atom 镜像低并发拉取） |
 
 ### 2.2 instances.txt — RSSHub 实例池
 
@@ -49,8 +50,9 @@ flowchart LR
 ### 2.3 scripts/fetch.mjs — 同步核心
 
 - 解析 config.txt 的类别与源
-- 三路分发：
+- 四路分发：
   - `/bilibili/user/video/:uid` → B站 API 直连（`bilibili.mjs`）
+  - `fixupx.com` / `fxtwitter.com` → X 镜像通道（2 并发 + 500ms 间隔 + RSS/Atom 回退 + 429 熔断 + 仅本人帖子）
   - `/` 开头（其他 RSSHub 路由）→ 实例池轮换 fetch + rss-parser
   - `http` 开头 → 直接 fetch + rss-parser（5 并发，2 次重试；YouTube 限流严格，3 次重试 + 2s 间隔）
 - 去重 key = URL，新 ID 置前合并保留 100 条
@@ -88,7 +90,7 @@ flowchart LR
 
 ### 2.6 .github/workflows/sync.yml — 定时任务
 
-定时拉取 → 提交产物并上传 Pages artifact → 独立 deploy job 发布。`sync` job 负责拉取、提交和上传，`deploy` job 通过 `needs: sync` 等待 artifact 完成后再部署；注入 `BILIBILI_COOKIE` 与 `FLUXSIFT_FEED_URL` Secrets。
+定时拉取 → 提交产物并上传 Pages artifact → 独立 deploy job 发布。`sync` job 负责拉取、提交和上传，`deploy` job 通过 `needs: sync` 等待 artifact 完成后再部署；注入 `BILIBILI_COOKIE` Secret。
 
 ## 3. 通用 RSS 解析
 
@@ -122,11 +124,9 @@ auto-trend 项目（`https://github.com/int2t05/auto-trend`）每日通过 GitHu
 
 **rss-feed 侧**：config.txt 中 community 分类下配置为普通直链源，fetch.mjs 当作普通 RSS 2.0 处理，无需特殊代码。
 
-## 6. FluxSift 接入
+## 6. X 动态接入
 
-FluxSift 的 RSS feed 在 `http://<host>:8765/feed/<FEED_TOKEN>.xml`（内网 + token 鉴权）。GitHub Actions 云端无法直接访问内网。
-
-**方案**：经 cpolar 公网隧道暴露内网 FluxSift serve，config.txt 中 video 分类下以 `${FLUXSIFT_FEED_URL}` 环境变量引用。fetch.mjs readLines 展开 `${VAR}`（`process.env` 注入），sync.yml 注入 `FLUXSIFT_FEED_URL` Secret，避免 token 入库。错误处理优雅降级（隧道断时保留旧 state，不中断其他源）。
+`config.txt` 中 `x` 分类维护 38 个 AI 实验室与开发者 X 账号。`fetch.mjs` 通过 `fxtwitter.com` / `fixupx.com` 的 RSS 与 Atom 镜像低并发（2 并发 + 500ms 间隔）抓取，主机连续 3 次 429 自动本轮熔断跳过；拉取后按账号名剔除转推，并将链接与去重 ID 统一规范为 `https://x.com/<handle>/status/<id>`。
 
 ## 7. 部署
 
@@ -170,4 +170,4 @@ rss-feed/
 | Actions cron 延迟 | 架构硬约束，向用户明示近实时 |
 | B站 API 风控 | 配 BILIBILI_COOKIE + 3 次重试 |
 | auto-trend feed 不可达 | 源失败保留旧 state，不影响其他源 |
-| FluxSift 内网不可达 | 经 cpolar 隧道拉取；失败时保留旧 state，不影响其他源 |
+| X 镜像偶发 404/500/429 | 2 并发 + 500ms 间隔 + RSS/Atom 镜像回退 + 主机级 429 熔断；失败保留旧 state |

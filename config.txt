@@ -39,9 +39,6 @@ Fireship | https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9
 ThePrimeagen | https://www.youtube.com/feeds/videos.xml?channel_id=UC8ENHE5xdFSwx71u3fDH5Xw
 Yannic Kilcher | https://www.youtube.com/feeds/videos.xml?channel_id=UCZHmQk67mSJgfCCTn7xBfew
 Computerphile | https://www.youtube.com/feeds/videos.xml?channel_id=UC9-y-6csu5WGm29I7JiwpnA
-# FluxSift 视频分析 | 经 cpolar 公网隧道转发内网 FluxSift serve（http://localhost:8765）
-# URL 与 token 通过 ${FLUXSIFT_FEED_URL} 环境变量注入（GitHub Secret），避免密钥入库
-FluxSift | ${FLUXSIFT_FEED_URL}
 
 [ai|AI 动态|#a371f7]
 Anthropic News | /anthropic/news
@@ -158,3 +155,44 @@ Reddit golang | /reddit/subreddit/golang
 Reddit python | /reddit/subreddit/Python
 Product Hunt | https://producthunt.com/feed
 auto-trend 日报 | https://int2t05.github.io/auto-trend/feed.xml
+
+[x|X 动态|#1d9bf0]
+# X 账号时间线（38 个）：经 FxEmbed RSS/Atom 镜像低并发读取，仅保留本人帖子
+OpenAI | https://fixupx.com/OpenAI/feed.xml
+OpenAI Developers | https://fixupx.com/OpenAIDevs/feed.xml
+Anthropic | https://fixupx.com/AnthropicAI/feed.xml
+Claude | https://fixupx.com/claudeai/feed.xml
+Google DeepMind | https://fixupx.com/GoogleDeepMind/feed.xml
+Google AI | https://fixupx.com/GoogleAI/feed.xml
+Google Gemini | https://fixupx.com/GeminiApp/feed.xml
+Grok | https://fixupx.com/grok/feed.xml
+Mistral AI | https://fixupx.com/MistralAI/feed.xml
+DeepSeek | https://fixupx.com/deepseek_ai/feed.xml
+Qwen | https://fixupx.com/Alibaba_Qwen/feed.xml
+Kimi | https://fixupx.com/Kimi_Moonshot/feed.xml
+MiniMax | https://fixupx.com/MiniMax_AI/feed.xml
+智谱 Z.ai | https://fixupx.com/Zai_org/feed.xml
+Andrej Karpathy | https://fixupx.com/karpathy/feed.xml
+Simon Willison | https://fixupx.com/simonw/feed.xml
+Jeremy Howard | https://fixupx.com/jeremyphoward/feed.xml
+Georgi Gerganov | https://fixupx.com/ggerganov/feed.xml
+Harrison Chase | https://fixupx.com/hwchase17/feed.xml
+Amjad Masad | https://fixupx.com/amasad/feed.xml
+Michael Truell | https://fixupx.com/mntruell/feed.xml
+Clément Delangue | https://fixupx.com/ClementDelangue/feed.xml
+Jim Fan | https://fixupx.com/DrJimFan/feed.xml
+Ilya Sutskever | https://fixupx.com/ilyasut/feed.xml
+Andrew Ng | https://fixupx.com/AndrewYNg/feed.xml
+Lilian Weng | https://fixupx.com/lilianweng/feed.xml
+Sam Altman | https://fixupx.com/sama/feed.xml
+Boris Cherny | https://fixupx.com/bcherny/feed.xml
+Tibo（Thibault Sottiaux） | https://fixupx.com/thsottiaux/feed.xml
+Alex Albert | https://fixupx.com/alexalbert__/feed.xml
+Demis Hassabis | https://fixupx.com/demishassabis/feed.xml
+Jeff Dean | https://fixupx.com/JeffDean/feed.xml
+Logan Kilpatrick | https://fixupx.com/OfficialLoganK/feed.xml
+宝玉 | https://fixupx.com/dotey/feed.xml
+向阳乔木 | https://fixupx.com/vista8/feed.xml
+swyx | https://fixupx.com/swyx/feed.xml
+Ethan Mollick | https://fixupx.com/emollick/feed.xml
+Matt Pocock | https://fixupx.com/mattpocockuk/feed.xml

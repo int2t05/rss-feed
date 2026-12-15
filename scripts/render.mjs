@@ -43,6 +43,7 @@ export function platformColor(url) {
         'databricks.com': '#ff3621', 'blog.google': '#4285f4',
         'uber.com': '#000000', 'stripe.com': '#635bff', 'discord.com': '#5865f2',
         'go.dev': '#00add8', 'blog.python.org': '#3776ab', 'figma.com': '#f24e1e',
+        'fixupx.com': '#1d9bf0', 'fxtwitter.com': '#1d9bf0', 'x.com': '#1d9bf0',
         'shopify.engineering': '#7ab55c', 'postgresql.org': '#336791',
         'qbitai.com': '#1a1a2e', 'feeds.arstechnica.com': '#ff4e00',
         'research.google': '#4285f4', 'latent.space': '#7c3aed',
@@ -294,8 +295,8 @@ const FRESH_SET = new Set(DATA.freshIds || []);
 // 分类查表：渲染时按 id 取标题/主题色，模块级常量避免每次渲染重建
 const CAT_NAMES = {}; for (const c of DATA.categories) CAT_NAMES[c.id] = c.title;
 const CAT_COLOR = {}; for (const c of DATA.categories) CAT_COLOR[c.id] = c.color;
-// 自建源：FluxSift（cpolar 隧道）+ auto-trend（int2t05.github.io），前端标「自建」徽章
-const SELF_BUILT = new Set(DATA.sources.filter(s => /fluxsift|cpolar|int2t05\\.github\\.io\\/auto-trend/.test(s.url)).map(s => s.name));
+// 自建源：auto-trend（int2t05.github.io），前端标「自建」徽章
+const SELF_BUILT = new Set(DATA.sources.filter(s => /int2t05\\.github\\.io\\/auto-trend/.test(s.url)).map(s => s.name));
 const READ_KEY = 'rss-read-ids';
 const READ_MAX = 2000;
 

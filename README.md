@@ -16,26 +16,26 @@ See [docs/tech.md](docs/tech.md). Pull-only, zero-server architecture:
 - Categories and feeds are driven solely by `config.txt`.
 - The frontend (`scripts/render.mjs`) is a single-file SPA with embedded JSON, sidebar categories, list/calendar views, infinite scroll, time filters, search, light/dark theme toggle, and unread markers.
 
-## Categories (7 Categories, 138 Feeds)
+## Categories (8 Categories, 175 Feeds)
 
 | Category | Feeds | Description |
 | --- | --- | --- |
-| Video | 34 | Bilibili academic/official creators + YouTube tech channels + FluxSift |
+| Video | 33 | Bilibili academic/official creators + YouTube tech channels |
 | AI News | 20 | AI lab blogs and researcher blogs |
 | arXiv | 30 | CS categories + statistics, physics, math, and biology |
 | Conferences / Journals | 5 | JMLR / Nature / Science / Science Robotics / Stanford HAI |
 | Engineering Blogs | 22 | Engineering blogs and official language blogs |
 | Tech Media | 11 | English and Chinese tech media |
 | Developer Community | 16 | HN / V2EX / Reddit + `auto-trend` daily feed |
+| X Updates | 38 | X timelines via low-concurrency FxEmbed RSS/Atom mirrors (own posts only) |
 
 ## Deployment
 
 1. Fork this repository (GitHub Actions is free for public repos).
 2. Edit `config.txt` to add subscriptions (`[category|Title|#color]` followed by `Name | URL`).
 3. Enable **Settings -> Pages -> Source: GitHub Actions** (`sync.yml` deploys `dist/`).
-4. Configure optional Actions Secrets:
+4. Configure optional Actions Secret:
    - `BILIBILI_COOKIE`: cookie string (including `SESSDATA`) from a logged-in `bilibili.com` session.
-   - `FLUXSIFT_FEED_URL`: authenticated FluxSift RSS endpoint if using a private FluxSift instance.
 5. Run the `sync` workflow manually once from the **Actions** tab.
 
 ## Local Usage

@@ -93,10 +93,101 @@ async function fetchFromRsshub(route) {
     throw new Error('RSSHub 实例池全部失败');
 }
 
-// 拉取单个源：三路分发，返回条目数组
+// X 源配置：FxEmbed 镜像 RSS/Atom 轮换 + 主机级 429 熔断 + 仅保留账号本人帖子
+const X_MIRRORS = new Set(['fixupx.com', 'fxtwitter.com']);
+const X_POST_RE = /^https?:\/\/(?:x\.com|twitter\.com|fixupx\.com|fxtwitter\.com)\/([^/?#]+)\/status\/(\d+)/i;
+const xRateLimitCount = new Map();
+const xBlockedHosts = new Set();
+
+function extractXHandle(url) {
+    try {
+        const u = new URL(url);
+        if (!X_MIRRORS.has(u.hostname.toLowerCase())) return null;
+        const seg = u.pathname.split('/').filter(Boolean)[0];
+        return seg || null;
+    } catch {
+        return null;
+    }
+}
+
+function xFeedUrls(handle) {
+    return [
+        `https://fxtwitter.com/${handle}/feed.xml`,
+        `https://fixupx.com/${handle}/feed.xml`,
+        `https://fxtwitter.com/${handle}/feed.atom.xml`,
+    ];
+}
+
+function normalizeParsedItems(feed) {
+    return feed.items
+        .map((it) => ({
+            title: it.title || '(无标题)',
+            link: it.link || '',
+            id: it.guid || it.link || it.title,
+            pubDate: it.isoDate || it.pubDate || '',
+            description: (it.contentSnippet || it.summary || '').slice(0, 200),
+        }))
+        .filter((it) => {
+            const ts = new Date(it.pubDate).getTime();
+            return it.pubDate && !isNaN(ts) && ts <= Date.now() + 60000; // 过滤无效与未来条目（60s 容差）
+        });
+}
+
+// 只保留链接属于该账号的本人帖子（排除转推），并统一为 x.com 永久链接
+function keepOwnXPosts(items, handle) {
+    const target = handle.toLowerCase();
+    const own = [];
+    for (const it of items) {
+        const m = (it.link || '').match(X_POST_RE);
+        if (!m || m[1].toLowerCase() !== target) continue;
+        const canonical = `https://x.com/${m[1]}/status/${m[2]}`;
+        own.push({ ...it, link: canonical, id: canonical });
+    }
+    return own;
+}
+
+async function fetchXItems(handle) {
+    const urls = xFeedUrls(handle);
+    for (let round = 0; round < 2; round++) {
+        if (round > 0) await sleep(2000);
+        let attempted = false;
+        for (const url of urls) {
+            const host = new URL(url).hostname;
+            if (xBlockedHosts.has(host)) continue;
+            attempted = true;
+            await sleep(500);
+            try {
+                const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': UA } });
+                if (res.status === 429) {
+                    const n = (xRateLimitCount.get(host) || 0) + 1;
+                    xRateLimitCount.set(host, n);
+                    if (n >= 3) {
+                        xBlockedHosts.add(host);
+                        console.warn(`[x] ${host} 连续 3 次 429，本轮熔断跳过`);
+                    }
+                    continue;
+                }
+                if (!res.ok) continue;
+                xRateLimitCount.set(host, 0);
+                const xml = await res.text();
+                const feed = await parser.parseString(xml);
+                const own = keepOwnXPosts(normalizeParsedItems(feed), handle);
+                if (own.length > 0) return own;
+            } catch {
+                // 当前镜像失败，尝试下一个
+            }
+        }
+        if (!attempted) break;
+    }
+    throw new Error(`X 镜像全部失败 (@${handle})`);
+}
+
+// 拉取单个源：四路分发（B站 API / X 镜像 / RSSHub 实例池 / 直链 RSS），返回条目数组
 async function fetchItems(source) {
     const biliMatch = source.url.match(/^\/bilibili\/user\/video\/(\w+)/);
     if (biliMatch) return await fetchBilibiliVideos(biliMatch[1]);
+    const xHandle = extractXHandle(source.url);
+    if (xHandle) return await fetchXItems(xHandle);
     let xml;
     if (source.url.startsWith('/')) {
         xml = await fetchFromRsshub(source.url);
@@ -119,18 +210,7 @@ async function fetchItems(source) {
         throw new Error('URL 必须以 / 或 http 开头');
     }
     const feed = await parser.parseString(xml);
-    return feed.items
-        .map((it) => ({
-            title: it.title || '(无标题)',
-            link: it.link || '',
-            id: it.guid || it.link || it.title,
-            pubDate: it.isoDate || it.pubDate || '',
-            description: (it.contentSnippet || it.summary || '').slice(0, 200),
-        }))
-        .filter((it) => {
-            const ts = new Date(it.pubDate).getTime();
-            return it.pubDate && !isNaN(ts) && ts <= Date.now() + 60000; // 过滤无效与未来条目（60s 容差）
-        });
+    return normalizeParsedItems(feed);
 }
 
 // 逐个拉取并去重，返回带 fresh 标记的结果
@@ -148,17 +228,22 @@ async function syncSource(s) {
     return { ...s, items, fresh };
 }
 
-// 直链源并发（不同服务器无风控），RSSHub/B站源顺序（避免触发实例/B站限流）
+// 直链源 5 并发，X 源低并发 2（防触发 FxEmbed 风控），RSSHub/B站源顺序
 const allResults = {};
 for (const cat of CATEGORIES) {
     const sources = groups[cat.id] || [];
     console.log(`拉取 [${cat.title}] ${sources.length} 源...`);
     const results = new Array(sources.length);
-    const directIdx = [], throttledIdx = [];
-    sources.forEach((s, i) => (s.url.startsWith('http') ? directIdx : throttledIdx).push(i));
-    // 两组并行：直链 5 并发 + RSSHub/B站顺序
+    const directIdx = [], xIdx = [], throttledIdx = [];
+    sources.forEach((s, i) => {
+        if (extractXHandle(s.url)) xIdx.push(i);
+        else if (s.url.startsWith('http')) directIdx.push(i);
+        else throttledIdx.push(i);
+    });
+    // 三组并行：直链 5 并发 + X 源 2 并发 + RSSHub/B站顺序
     await Promise.all([
         pmap(directIdx.map((i) => sources[i]), 5, syncSource).then((rs) => rs.forEach((r, j) => { results[directIdx[j]] = r; })),
+        pmap(xIdx.map((i) => sources[i]), 2, syncSource).then((rs) => rs.forEach((r, j) => { results[xIdx[j]] = r; })),
         (async () => { for (const i of throttledIdx) results[i] = await syncSource(sources[i]); })(),
     ]);
     allResults[cat.id] = results;
